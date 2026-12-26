@@ -1,4 +1,4 @@
-/* Shujia v0.4.0 - mobile-first redesign (390px primary canvas) */
+/* Shujia v0.4.1 - mobile-first redesign (390px primary canvas) */
 :root {
     --font-sans: "Noto Sans SC", "PingFang SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --font-serif: "Noto Serif SC", "Songti SC", Georgia, serif;
@@ -1312,3 +1312,38 @@ section {
 .gh-content .kg-width-full{width:100vw;max-width:100vw;margin-inline:calc(50% - 50vw)}
 .gh-content .kg-width-full img{width:100%;border-radius:0}
 @media(min-width:900px){.gh-content .kg-width-wide{width:min(100%,900px)}}
+
+/* v0.4.1 desktop wide-screen alignment fix (Codex-generated, reviewed) */
+section, .book-grid, .post-list, .post-feed, .post-grid, .tag-list, .pagination, .footer-container, .header-container {
+    max-width: 1080px;
+    margin-inline: auto;
+}
+section .book-grid, section .post-list, section .post-feed, section .tag-list {
+    padding-inline: 0;
+    width: 100%;
+}
+.book-card { max-width: 220px; }
+main > .book-content {
+    max-width: 800px;
+    margin-inline: auto;
+    padding-inline: 20px;
+}
+main > .book-content .chapter-list { margin-inline: 0; }
+.site-footer { padding-inline: 0; }
+.footer-nav { flex-direction: row; flex-wrap: wrap; }
+.footer-nav a { white-space: nowrap; }
+@media (min-width: 900px) {
+    .book-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 200px));
+        justify-content: start;
+    }
+    .footer-container.container {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .footer-info { flex: 1; min-width: 0; }
+    .footer-meta { flex-shrink: 0; align-items: flex-end; }
+    .footer-nav { flex-flow: row nowrap; }
+    .page-books .page-content { max-width: 1080px; padding-inline: 20px; }
+}
