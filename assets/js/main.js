@@ -244,24 +244,27 @@
      */
     const initBottomNav = () => {
         try {
-            const path = window.location.pathname;
-            const isHome = path === '/' || /^\/page\/\d+\/?$/.test(path);
-            const isBooks = path.startsWith('/books/');
-            const isAbout = path.startsWith('/about/');
-
-            document.querySelectorAll('.bottom-nav-item a').forEach((a, idx) => {
-                const href = a.getAttribute('href');
-                let active = false;
-
-                if (idx === 0 && isHome) active = true;
-                else if (href && href.includes('/books/') && isBooks) active = true;
-                else if (href && href.includes('/about/') && isAbout) active = true;
-
-                if (active) {
-                    a.classList.add('is-active');
-                    a.setAttribute('aria-current', 'page');
-                }
-            });
+            const mark = () => {
+                const path = window.location.pathname;
+                const hash = window.location.hash;
+                document.querySelectorAll('.bottom-nav-item').forEach((a) => {
+                    const href = a.getAttribute('href') || '';
+                    let active = false;
+                    if (href === '/') active = (path === '/' || /^\/page\/\d+\/?$/.test(path)) && hash !== '#latest';
+                    else if (href === '/#latest') active = path === '/' && hash === '#latest';
+                    else if (href.startsWith('/')) active = path.startsWith(href);
+                    a.classList.toggle('is-active', active);
+                    if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+                });
+            };
+            mark();
+            window.addEventListener('hashchange', mark);
+            const detectToolbar = () => {
+                const found = document.querySelector('[id*="admin-toolbar"], [class*="admin-toolbar"], [id*="gh-admin"], [class*="gh-admin"]');
+                document.body.classList.toggle('has-admin-toolbar', !!found);
+            };
+            detectToolbar();
+            new MutationObserver(detectToolbar).observe(document.documentElement, { childList: true, subtree: true });
         } catch (err) {}
     };
 
