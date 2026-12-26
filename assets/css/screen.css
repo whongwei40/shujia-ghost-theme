@@ -1386,3 +1386,21 @@ img { height: auto; }
     *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 @media (min-width: 900px) { body { padding-bottom: 0; } }
+
+/* v0.5.1 footer blank/double-line fix (Gemini-generated, reviewed) */
+section.latest-updates { margin-bottom: 24px; }
+.site-footer {
+    margin-top: 0;
+    border-top: 1px solid var(--border);
+    padding: 0 0 calc(88px + env(safe-area-inset-bottom));
+}
+.footer-container {
+    border-top: none;
+    padding: 32px 20px 24px;
+}
+body { padding-bottom: 0; }
+body.has-admin-toolbar .site-footer { padding-bottom: calc(156px + env(safe-area-inset-bottom)); }
+@media (min-width: 900px) {
+    .site-footer { padding-bottom: 40px; }
+    body.has-admin-toolbar .site-footer { padding-bottom: 40px; }
+}

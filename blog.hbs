@@ -1,0 +1,15 @@
+{{!< default}}
+
+    <section class="latest-updates blog-list">
+        <div class="section-header">
+            <h1 class="section-title">{{t "Blog"}}</h1>
+        </div>
+        <div class="post-list">
+            {{#foreach posts}}
+                {{> "post-card"}}
+            {{else}}
+                <p class="empty-state">{{t "No posts found."}}</p>
+            {{/foreach}}
+        </div>
+        {{pagination}}
+    </section>

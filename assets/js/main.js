@@ -250,8 +250,7 @@
                 document.querySelectorAll('.bottom-nav-item').forEach((a) => {
                     const href = a.getAttribute('href') || '';
                     let active = false;
-                    if (href === '/') active = (path === '/' || /^\/page\/\d+\/?$/.test(path)) && hash !== '#latest';
-                    else if (href === '/#latest') active = path === '/' && hash === '#latest';
+                    if (href === '/') active = (path === '/' || /^\/page\/\d+\/?$/.test(path));
                     else if (href.startsWith('/')) active = path.startsWith(href);
                     a.classList.toggle('is-active', active);
                     if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
