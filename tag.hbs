@@ -27,7 +27,7 @@
 
         <div class="book-content">
             <h2 class="section-title">{{t "Table of Contents"}}</h2>
-            <ol class="chapter-list">
+            <ol class="chapter-list" data-book-slug="{{tag.slug}}">
                 {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="1"}}
                     {{#foreach posts}}
                         <li class="chapter-item js-chapter" data-url="{{url}}">

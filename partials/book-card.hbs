@@ -19,10 +19,10 @@
             {{/if}}
             <div class="book-meta">
                 <span class="book-stats">{{t "Total {count} chapters" count=count.posts}}</span>
-                <div class="js-continue continue-reading hidden" data-book-slug="{{slug}}">
-                    {{t "Continue Reading"}}
-                </div>
             </div>
         </div>
+    </a>
+    <a class="js-continue continue-reading" data-book-slug="{{slug}}" hidden>
+        {{t "Continue Reading"}}
     </a>
 </article>

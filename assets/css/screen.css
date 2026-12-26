@@ -1404,3 +1404,148 @@ body.has-admin-toolbar .site-footer { padding-bottom: calc(156px + env(safe-area
     .site-footer { padding-bottom: 40px; }
     body.has-admin-toolbar .site-footer { padding-bottom: 40px; }
 }
+
+/* Shujia v0.6.0 — Mobile UX polish */
+
+/* 1. 书架续读 */
+.book-card .continue-reading {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 8px;
+    padding-inline: 8px;
+    background: var(--surface);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+}
+.book-card .continue-reading[hidden] { display: none; }
+
+@media (max-width: 899px) {
+    /* 2. 分页 */
+    .pagination {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 6px;
+        padding-block: 16px;
+        text-align: center;
+    }
+    .latest-updates .pagination { padding-inline: 0; }
+    .pagination :is(.pagination-prev, .pagination-next) {
+        background: none;
+        padding: 0;
+        font-size: 14px;
+    }
+    .pagination-link, .pagination-disabled {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-height: 44px;
+        padding-inline: 6px;
+        white-space: nowrap;
+    }
+    .pagination-info { font-size: 12px; }
+    .pagination-disabled { opacity: .65; }
+
+    /* 3. 书籍详情 */
+    .book-header {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 16px;
+        padding-block: 24px;
+    }
+    .book-header .book-cover {
+        flex: 0 0 104px;
+        margin: 0;
+    }
+    .book-header .book-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .book-info { flex: 1; min-width: 0; gap: 8px; }
+    .book-info .book-title {
+        font-size: 23px;
+        line-height: 1.35;
+        margin: 0;
+    }
+    .book-info .book-meta { align-items: center; flex-wrap: wrap; }
+    .book-info .book-rss { width: auto; white-space: nowrap; }
+    .book-info .book-synopsis {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+        font-size: 14px;
+    }
+    .book-actions { gap: 8px; flex-wrap: wrap; }
+    .book-actions .btn {
+        flex: 1 1 90px;
+        padding-inline: 8px;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+    .book-actions .btn-secondary {
+        background: var(--surface);
+        color: var(--accent);
+    }
+
+    /* 4. 目录与阅读进度 */
+    .chapter-list { counter-reset: chapter; margin-top: 12px; }
+    .chapter-item {
+        counter-increment: chapter;
+        position: relative;
+        gap: 10px;
+        min-height: 56px;
+    }
+    .chapter-item:not(.is-read) .chapter-number::before {
+        content: counter(chapter);
+    }
+    .chapter-link { min-width: 0; }
+    .chapter-link::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+    .chapter-date { font-size: 12px; }
+    .chapter-item.is-current :is(.chapter-link, .chapter-number) {
+        color: var(--accent);
+        font-weight: 700;
+    }
+
+    /* 5. 阅读设置，保留 sticky 和用户字体变量 */
+    .reading-toolbar {
+        width: 100%;
+        max-width: 350px;
+        gap: 6px;
+        padding: 6px;
+        top: 64px;
+    }
+    .reading-toolbar button {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 44px;
+        height: 44px;
+        padding-inline: 4px;
+        white-space: nowrap;
+    }
+
+    /* 6. 章节导航 */
+    .chapter-nav { gap: 8px; margin-block: 28px; }
+    .chapter-nav .btn-nav {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 48px;
+        padding: 8px 4px;
+        border-radius: 12px;
+        font-size: 14px;
+    }
+    .chapter-nav .is-disabled {
+        background: var(--bg);
+        color: var(--muted);
+        border-color: var(--border);
+        opacity: .55;
+        pointer-events: none;
+    }
+}
