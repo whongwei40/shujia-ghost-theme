@@ -1,0 +1,37 @@
+<header class="site-header">
+    <div class="header-container container">
+        <div class="site-branding">
+            {{#if @site.logo}}
+                <a href="{{@site.url}}" class="site-logo">
+                    <img src="{{@site.logo}}" alt="{{@site.title}}">
+                </a>
+            {{else}}
+                <a href="{{@site.url}}" class="site-title">{{@site.title}}</a>
+            {{/if}}
+            <p class="site-description">{{@site.description}}</p>
+        </div>
+
+        <nav class="site-nav">
+            {{#if @site.navigation}}
+                {{navigation}}
+            {{else}}
+                <ul class="nav">
+                    <li><a href="/">{{t "Home"}}</a></li>
+                    <li><a href="/books/">{{t "Bookshelf"}}</a></li>
+                    <li><a href="/about/">{{t "About"}}</a></li>
+                </ul>
+            {{/if}}
+        </nav>
+
+        <div class="header-actions">
+            <button class="search-button" data-ghost-search aria-label="{{t "Search"}}">
+                <span class="search-label">{{t "Search"}}</span>
+            </button>
+            {{#if @site.members_enabled}}
+                <button class="subscribe-button" data-portal="signup">
+                    {{t "Subscribe"}}
+                </button>
+            {{/if}}
+        </div>
+    </div>
+</header>

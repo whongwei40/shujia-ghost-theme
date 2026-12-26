@@ -1,0 +1,46 @@
+{{!< default}}
+
+    {{#tag}}
+    <header class="tag-header">
+        {{#if feature_image}}
+            <img class="tag-cover" src="{{img_url feature_image size="m"}}" alt="{{name}}">
+        {{/if}}
+        <div class="tag-info">
+            <h1 class="tag-title">{{name}}</h1>
+            {{#if description}}
+                <p class="tag-description">{{description}}</p>
+            {{/if}}
+            <div class="tag-meta">
+                <span class="chapter-count">{{plural ../pagination.total empty=(t "No chapters") singular=(t "% Chapter") plural=(t "% Chapters")}}</span>
+                <a href="{{url}}rss/" class="tag-rss" target="_blank" rel="noopener">{{t "Subscribe"}}</a>
+            </div>
+            <div class="tag-actions">
+                <a href="#" class="btn btn-primary js-start-reading" data-book-slug="{{slug}}">{{t "Start Reading"}}</a>
+                <a href="#" class="btn btn-secondary js-continue" data-book-slug="{{slug}}" style="display: none;">{{t "Continue Reading"}}</a>
+            </div>
+        </div>
+    </header>
+    {{/tag}}
+
+    <div class="tag-content">
+        {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100"}}
+            {{#if posts}}
+                <ol class="chapter-list">
+                    {{#foreach posts}}
+                    <li class="chapter-item js-chapter" data-url="{{url}}">
+                        <span class="chapter-number">{{@number}}</span>
+                        <a href="{{url}}" class="chapter-link">{{title}}</a>
+                        <time class="chapter-date" datetime="{{date format="YYYY-MM-DD"}}">{{date format="YYYY-MM-DD"}}</time>
+                    </li>
+                    {{/foreach}}
+                </ol>
+            {{else}}
+                <div class="post-list">
+                    {{#foreach ../posts}}
+                        {{> "post-card"}}
+                    {{/foreach}}
+                </div>
+                {{pagination}}
+            {{/if}}
+        {{/get}}
+    </div>

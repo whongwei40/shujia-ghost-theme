@@ -1,0 +1,28 @@
+<article class="book-card">
+    <a href="{{url}}" class="book-card-link" aria-label="{{name}}">
+        <div class="book-cover">
+            {{#if feature_image}}
+                <img class="book-image" 
+                     src="{{img_url feature_image size="m"}}" 
+                     alt="{{name}}" 
+                     loading="lazy">
+            {{else}}
+                <div class="book-placeholder" aria-hidden="true">
+                    <span class="placeholder-char">{{name}}</span>
+                </div>
+            {{/if}}
+        </div>
+        <div class="book-content">
+            <h2 class="book-title">{{name}}</h2>
+            {{#if description}}
+                <p class="book-synopsis">{{description}}</p>
+            {{/if}}
+            <div class="book-meta">
+                <span class="book-stats">{{t "Total {count} chapters" count=count.posts}}</span>
+                <div class="js-continue continue-reading hidden" data-book-slug="{{slug}}">
+                    {{t "Continue Reading"}}
+                </div>
+            </div>
+        </div>
+    </a>
+</article>

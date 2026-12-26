@@ -1,0 +1,29 @@
+{{!< default}}
+
+    {{#get "tags" filter="slug:~^book-" limit="6" include="count.posts" order="name asc"}}
+        {{#if tags}}
+        <section class="bookshelf">
+            <div class="section-header">
+                <h2 class="section-title">{{t "Bookshelf"}}</h2>
+                <a href="{{@site.url}}/books/" class="section-link">{{t "View All"}}</a>
+            </div>
+            <div class="book-grid">
+                {{#foreach tags}}
+                    {{> "book-card"}}
+                {{/foreach}}
+            </div>
+        </section>
+        {{/if}}
+    {{/get}}
+
+    <section class="latest-updates">
+        <div class="section-header">
+            <h2 class="section-title">{{t "Latest Updates"}}</h2>
+        </div>
+        <div class="post-list">
+            {{#foreach posts}}
+                {{> "post-card"}}
+            {{/foreach}}
+        </div>
+        {{pagination}}
+    </section>

@@ -1,0 +1,12 @@
+{{!< default}}
+
+<section class="error-page">
+    <section class="error-container">
+        <h1 class="error-code">{{statusCode}}</h1>
+        <p class="error-message">{{t "Page not found"}}</p>
+        {{#if message}}
+            <p class="error-description">{{message}}</p>
+        {{/if}}
+        <a href="{{@site.url}}" class="error-link">{{t "Back to Home"}}</a>
+    </section>
+</section>

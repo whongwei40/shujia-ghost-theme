@@ -1,0 +1,18 @@
+<footer class="site-footer">
+    <div class="footer-container container">
+        <div class="footer-info">
+            <h2 class="footer-title">{{@site.title}}</h2>
+            <p class="footer-description">{{@site.description}}</p>
+        </div>
+        
+        <div class="footer-meta">
+            <nav class="footer-nav">
+                <a href="{{@site.url}}/rss/" target="_blank" rel="noopener">{{t "RSS"}}</a>
+            </nav>
+            <div class="footer-copyright">
+                &copy; {{date format="YYYY"}} {{@site.title}} 
+                <span class="footer-powered">{{t "Powered by Ghost"}}</span>
+            </div>
+        </div>
+    </div>
+</footer>

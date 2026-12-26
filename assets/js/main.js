@@ -1,0 +1,280 @@
+(function () {
+    'use strict';
+
+    const SETTINGS_KEY = 'shujia-reading';
+    const PROGRESS_KEY = 'shujia-progress';
+
+    const getStorage = (key) => {
+        try {
+            const val = localStorage.getItem(key);
+            return val ? JSON.parse(val) : null;
+        } catch (e) {
+            return null;
+        }
+    };
+
+    const setStorage = (key, val) => {
+        try {
+            localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+    };
+
+    const normalizePath = (path) => path ? path.replace(/\/$/, '') : '';
+
+    /**
+     * 1. Reading Settings
+     */
+    const initSettings = () => {
+        try {
+            const defaults = { theme: 'paper', font: 'serif', size: 1.125 };
+            let settings = getStorage(SETTINGS_KEY) || defaults;
+
+            const applySettings = () => {
+                const doc = document.documentElement;
+                doc.dataset.theme = settings.theme;
+                doc.dataset.font = settings.font;
+                doc.style.setProperty('--reading-size', settings.size + 'rem');
+
+                const themeBtn = document.querySelector('.js-theme-cycle');
+                if (themeBtn) {
+                    const labels = { paper: '纸白', white: '纯白', night: '夜间' };
+                    themeBtn.textContent = `纸色：${labels[settings.theme] || '纸白'}`;
+                }
+
+                const fontBtn = document.querySelector('.js-font-toggle');
+                if (fontBtn) {
+                    fontBtn.textContent = settings.font === 'serif' ? '宋体' : '黑体';
+                }
+                setStorage(SETTINGS_KEY, settings);
+            };
+
+            applySettings();
+
+            document.addEventListener('click', (e) => {
+                const dec = e.target.closest('.js-font-dec');
+                const inc = e.target.closest('.js-font-inc');
+                const theme = e.target.closest('.js-theme-cycle');
+                const font = e.target.closest('.js-font-toggle');
+
+                if (dec) {
+                    settings.size = Math.max(1, settings.size - 0.0625);
+                    applySettings();
+                } else if (inc) {
+                    settings.size = Math.min(1.375, settings.size + 0.0625);
+                    applySettings();
+                } else if (theme) {
+                    const cycle = ['paper', 'white', 'night'];
+                    let idx = cycle.indexOf(settings.theme);
+                    settings.theme = cycle[(idx + 1) % cycle.length];
+                    applySettings();
+                } else if (font) {
+                    settings.font = settings.font === 'serif' ? 'sans' : 'serif';
+                    applySettings();
+                }
+            });
+        } catch (err) {}
+    };
+
+    /**
+     * 2. Chapter Logic & Progress Saving
+     */
+    const initChapters = () => {
+        try {
+            const post = document.querySelector('article.post');
+            if (!post) return;
+
+            const bookSlug = post.dataset.bookSlug;
+            const chapterDataEl = document.getElementById('chapter-data');
+            if (!bookSlug || !bookSlug.startsWith('book-') || !chapterDataEl) return;
+
+            const chapters = JSON.parse(chapterDataEl.textContent);
+            const currentPath = normalizePath(window.location.pathname);
+            const currentIndex = chapters.findIndex(c => normalizePath(new URL(c.url, window.location.origin).pathname) === currentPath);
+
+            if (currentIndex === -1) return;
+
+            // Update Nav
+            const breadcrumb = document.querySelector('.chapter-breadcrumb');
+            const nav = document.querySelector('.chapter-nav');
+            if (breadcrumb) breadcrumb.hidden = false;
+            if (nav) {
+                nav.hidden = false;
+                const prevBtn = nav.querySelector('.js-prev-chapter');
+                const nextBtn = nav.querySelector('.js-next-chapter');
+                const indexBtn = nav.querySelector('.js-chapter-index');
+
+                const setupLink = (btn, chapter) => {
+                    if (chapter) {
+                        btn.href = chapter.url;
+                        btn.classList.remove('is-disabled');
+                        btn.removeAttribute('aria-disabled');
+                    } else {
+                        btn.removeAttribute('href');
+                        btn.classList.add('is-disabled');
+                        btn.setAttribute('aria-disabled', 'true');
+                    }
+                };
+
+                if (prevBtn) setupLink(prevBtn, chapters[currentIndex - 1]);
+                if (nextBtn) setupLink(nextBtn, chapters[currentIndex + 1]);
+                if (indexBtn) indexBtn.href = post.dataset.bookUrl || '#';
+            }
+
+            // Save Progress
+            const saveProgress = () => {
+                const allProgress = getStorage(PROGRESS_KEY) || {};
+                allProgress[bookSlug] = {
+                    url: window.location.pathname,
+                    title: document.title,
+                    index: currentIndex,
+                    total: chapters.length,
+                    scrollY: window.scrollY,
+                    updatedAt: Date.now()
+                };
+                setStorage(PROGRESS_KEY, allProgress);
+            };
+
+            // Restore scroll if #continue
+            if (window.location.hash === '#continue') {
+                const allProgress = getStorage(PROGRESS_KEY) || {};
+                const p = allProgress[bookSlug];
+                if (p && p.url === window.location.pathname && p.scrollY > 0) {
+                    window.scrollTo(0, p.scrollY);
+                }
+            }
+
+            saveProgress();
+
+            // Throttle scroll save
+            let ticking = false;
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    window.requestAnimationFrame(() => {
+                        saveProgress();
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            }, { passive: true });
+
+        } catch (err) {}
+    };
+
+    /**
+     * 3 & 4. Continue Reading & Chapter List State
+     */
+    const initBookLists = () => {
+        try {
+            const allProgress = getStorage(PROGRESS_KEY) || {};
+
+            // Continue buttons
+            document.querySelectorAll('.js-continue').forEach(btn => {
+                const slug = btn.dataset.bookSlug;
+                const p = allProgress[slug];
+                if (p && p.url) {
+                    btn.href = p.url + '#continue';
+                    btn.textContent = '继续阅读';
+                    btn.hidden = false;
+                    btn.style.display = 'inline-flex';
+                }
+            });
+
+            // Start reading buttons
+            document.querySelectorAll('.js-start-reading').forEach(btn => {
+                const slug = btn.dataset.bookSlug;
+                // Find first chapter in same container if possible
+                const container = btn.closest('.book-card, .tag-header, body');
+                const firstChapter = container.querySelector('.js-chapter[data-url]');
+                if (firstChapter) {
+                    btn.href = firstChapter.dataset.url;
+                } else if (!btn.getAttribute('href')) {
+                    btn.hidden = true;
+                }
+            });
+
+            // Chapter list decoration
+            const pageSlugEl = document.querySelector('.js-start-reading[data-book-slug], .js-continue[data-book-slug]');
+            document.querySelectorAll('.js-chapter').forEach(li => {
+                const slugElement = li.closest('[data-book-slug]') || pageSlugEl;
+                const slug = slugElement ? slugElement.dataset.bookSlug : null;
+                if (!slug || !allProgress[slug]) return;
+
+                const p = allProgress[slug];
+                const liUrl = normalizePath(new URL(li.dataset.url, window.location.origin).pathname);
+                const savedUrl = normalizePath(p.url);
+
+                if (liUrl === savedUrl) {
+                    li.classList.add('is-current');
+                    const status = document.createElement('span');
+                    status.className = 'chapter-status';
+                    status.textContent = '上次读到';
+                    li.appendChild(status);
+                }
+                
+                // Simple heuristic: if index is known, mark read
+                const chapters = Array.from(li.parentNode.querySelectorAll('.js-chapter'));
+                const currentIdxInList = chapters.findIndex(item => normalizePath(new URL(item.dataset.url, window.location.origin).pathname) === savedUrl);
+                const thisIdx = chapters.indexOf(li);
+                if (currentIdxInList !== -1 && thisIdx < currentIdxInList) {
+                    li.classList.add('is-read');
+                }
+            });
+        } catch (err) {}
+    };
+
+    /**
+     * 5. Reading Progress Bar
+     */
+    const initProgressBar = () => {
+        try {
+            const bar = document.querySelector('.reading-progress-bar');
+            const content = document.querySelector('.post-content');
+            if (!bar || !content) {
+                if (bar && bar.parentElement) bar.parentElement.style.display = 'none';
+                return;
+            }
+
+            let ticking = false;
+            const updateBar = () => {
+                const rect = content.getBoundingClientRect();
+                const height = content.offsetHeight;
+                const start = rect.top + window.scrollY;
+                const current = window.scrollY - start;
+                let progress = (current / (height - window.innerHeight)) * 100;
+                progress = Math.max(0, Math.min(100, progress));
+                bar.style.width = progress + '%';
+                ticking = false;
+            };
+
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    window.requestAnimationFrame(updateBar);
+                    ticking = true;
+                }
+            }, { passive: true });
+        } catch (err) {}
+    };
+
+    /**
+     * 7. External Links
+     */
+    const initExternalLinks = () => {
+        try {
+            const links = document.querySelectorAll('.post-content a');
+            links.forEach(link => {
+                if (link.hostname && link.hostname !== window.location.hostname) {
+                    link.setAttribute('target', '_blank');
+                    link.setAttribute('rel', 'noopener noreferrer');
+                }
+            });
+        } catch (err) {}
+    };
+
+    // Initialize all
+    initSettings();
+    initChapters();
+    initBookLists();
+    initProgressBar();
+    initExternalLinks();
+
+})();

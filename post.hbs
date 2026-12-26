@@ -1,0 +1,98 @@
+{{!< default}}
+
+<div class="reading-progress">
+    <div class="reading-progress-bar"></div>
+</div>
+
+{{#post}}
+<article class="post {{post_class}}" 
+    data-post-url="{{url}}" 
+    {{#if primary_tag}}
+    data-book-slug="{{primary_tag.slug}}" 
+    data-book-name="{{primary_tag.name}}" 
+    data-book-url="{{primary_tag.url}}"
+    {{/if}}>
+
+    {{#if primary_tag}}
+    <nav class="chapter-breadcrumb" hidden>
+        <a href="{{primary_tag.url}}" class="js-book-link">{{primary_tag.name}}</a>
+        <span class="sep">/</span>
+        <a href="{{primary_tag.url}}">{{t "Table of Contents"}}</a>
+    </nav>
+    {{/if}}
+
+    <header class="post-header">
+        <h1 class="post-title">{{title}}</h1>
+        <div class="post-meta">
+            <time datetime="{{date format="YYYY-MM-DD"}}">{{date format="YYYY年M月D日"}}</time>
+            <span class="sep">·</span>
+            <span class="reading-time">{{reading_time minute=(t "1 min read") minutes=(t "% min read")}}</span>
+            <span class="sep">·</span>
+            <span class="author">
+                {{#foreach authors}}
+                    <a href="{{url}}">{{name}}</a>{{#unless @last}}, {{/unless}}
+                {{/foreach}}
+            </span>
+        </div>
+    </header>
+
+    {{#if feature_image}}
+    <figure class="post-feature-image">
+        <img src="{{img_url feature_image size="l"}}" alt="{{#if feature_image_alt}}{{feature_image_alt}}{{else}}{{title}}{{/if}}">
+    </figure>
+    {{/if}}
+
+    <div class="reading-toolbar">
+        <button type="button" class="js-font-dec" aria-label="{{t "Decrease Font Size"}}">{{t "字号-"}}</button>
+        <button type="button" class="js-font-inc" aria-label="{{t "Increase Font Size"}}">{{t "字号+"}}</button>
+        <button type="button" class="js-theme-cycle" aria-label="{{t "Cycle Paper Color"}}">{{t "纸色"}}</button>
+        <button type="button" class="js-font-toggle" aria-label="{{t "Toggle Font Family"}}">{{t "宋体/黑体"}}</button>
+    </div>
+
+    <div class="post-content gh-content">
+        {{content}}
+    </div>
+
+    <footer class="post-footer">
+        <div class="post-tags">
+            {{#foreach tags}}
+                <a href="{{url}}">{{name}}</a>
+            {{/foreach}}
+        </div>
+
+        {{#if primary_tag}}
+        <nav class="chapter-nav" hidden>
+            <a href="#" class="js-prev-chapter">{{t "Previous Chapter"}}</a>
+            <a href="{{primary_tag.url}}" class="js-chapter-index">{{t "Table of Contents"}}</a>
+            <a href="#" class="js-next-chapter">{{t "Next Chapter"}}</a>
+        </nav>
+
+        <script type="application/json" id="chapter-data">
+            {{#get "posts" filter="primary_tag:{{primary_tag.slug}}" order="published_at asc" limit="100"}}
+            [
+                {{#foreach posts}}
+                {"url":"{{url}}"}{{^if @last}},{{/if}}
+                {{/foreach}}
+            ]
+            {{/get}}
+        </script>
+        {{/if}}
+    </footer>
+
+    <section class="post-comments">
+        {{comments title=(t "Comments") count=false}}
+    </section>
+
+    {{#get "posts" limit="3" filter="id:-{{id}}" order="published_at desc"}}
+    <section class="related-posts">
+        <h3 class="related-title">{{t "Latest Posts"}}</h3>
+        <div class="post-feed">
+            {{#foreach posts}}
+                {{> "post-card"}}
+            {{/foreach}}
+        </div>
+    </section>
+    {{/get}}
+
+</article>
+{{/post}}

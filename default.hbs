@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="{{@site.locale}}">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>{{meta_title}}</title>
+
+    <script>
+        (function() {
+            try {
+                var config = JSON.parse(localStorage.getItem('shujia-reading'));
+                if (config) {
+                    if (config.theme) document.documentElement.dataset.theme = config.theme;
+                    if (config.font) document.documentElement.dataset.font = config.font;
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <link rel="stylesheet" type="text/css" href="{{asset "css/screen.css"}}" />
+
+    {{ghost_head}}
+</head>
+<body class="{{body_class}}">
+
+    <div class="site-wrapper">
+        {{> "header"}}
+
+        <main class="site-main">
+            {{{body}}}
+        </main>
+
+        {{> "footer"}}
+        {{> "bottom-nav"}}
+    </div>
+
+    <script src="{{asset "js/main.js"}}" defer></script>
+
+    {{ghost_foot}}
+</body>
+</html>
