@@ -30,15 +30,13 @@
 
 <section class="tags-section">
     <h2 class="section-title">{{t "Tags"}}</h2>
-    {{#get "tags" limit="100" include="count.posts" order="name asc"}}
+    {{#get "tags" filter="visibility:public+-(slug:~^'book-')" limit="100" include="count.posts" order="name asc"}}
         <div class="tag-list">
             {{#foreach tags}}
-                {{#match slug "~^" "book-"}}{{else}}
                 <a href="{{url}}" class="tag-row">
                     <span class="tag-name">{{name}}</span>
                     <span class="tag-count">{{count.posts}}</span>
                 </a>
-                {{/match}}
             {{else}}
                 <p class="empty-state">{{t "No tags found."}}</p>
             {{/foreach}}

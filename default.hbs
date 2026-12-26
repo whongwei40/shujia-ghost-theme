@@ -12,8 +12,11 @@
             try {
                 var config = JSON.parse(localStorage.getItem('shujia-reading'));
                 if (config) {
-                    if (config.theme) document.documentElement.dataset.theme = config.theme;
-                    if (config.font) document.documentElement.dataset.font = config.font;
+                    if (['paper', 'white', 'night'].includes(config.theme)) document.documentElement.dataset.theme = config.theme;
+                    if (['serif', 'sans'].includes(config.font)) document.documentElement.dataset.font = config.font;
+                    if (Number.isFinite(config.size)) {
+                        document.documentElement.style.setProperty('--reading-size', Math.max(1, Math.min(1.375, config.size)) + 'rem');
+                    }
                 }
             } catch (e) {}
         })();

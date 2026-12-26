@@ -8,7 +8,9 @@
             {{else}}
                 <a href="{{@site.url}}" class="site-title">{{@site.title}}</a>
             {{/if}}
-            <p class="site-description">{{@site.description}}</p>
+            {{#if @site.description}}
+                <p class="site-description">{{@site.description}}</p>
+            {{/if}}
         </div>
 
         <nav class="site-nav">
@@ -16,9 +18,10 @@
                 {{navigation}}
             {{else}}
                 <ul class="nav">
-                    <li><a href="/">{{t "Home"}}</a></li>
-                    <li><a href="/books/">{{t "Bookshelf"}}</a></li>
-                    <li><a href="/tags/">{{t "Tags"}}</a></li>
+                    <li><a href="{{@site.url}}/">{{t "Home"}}</a></li>
+                    <li><a href="{{@site.url}}/books/">{{t "Bookshelf"}}</a></li>
+                    <li><a href="{{@site.url}}/blog/">{{t "Blog"}}</a></li>
+                    <li><a href="{{@site.url}}/tags/">{{t "Tags"}}</a></li>
                 </ul>
             {{/if}}
         </nav>
@@ -31,6 +34,10 @@
                 {{#if @member}}
                     <button class="account-button" data-portal="account">
                         {{t "Account"}}
+                    </button>
+                {{else if @site.members_invite_only}}
+                    <button class="account-button" data-portal="signin">
+                        {{t "Sign in"}}
                     </button>
                 {{else}}
                     <button class="subscribe-button" data-portal="signup">

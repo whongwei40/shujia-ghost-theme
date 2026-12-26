@@ -23,6 +23,8 @@
         <div class="post-list">
             {{#foreach posts}}
                 {{> "post-card"}}
+            {{else}}
+                <p class="empty-state">{{t "No posts found."}}</p>
             {{/foreach}}
         </div>
         {{pagination}}

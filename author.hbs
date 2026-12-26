@@ -17,7 +17,7 @@
             {{/if}}
             
             <div class="author-meta">
-                <span class="author-stats">{{plural count.posts empty=(t "No posts") singular=(t "1 Post") plural=(t "% Posts")}}</span>
+                <span class="author-stats">{{plural ../pagination.total empty=(t "No posts") singular=(t "1 Post") plural=(t "% Posts")}}</span>
                 {{#if location}}
                     <span class="sep">·</span>
                     <span class="author-location">{{location}}</span>

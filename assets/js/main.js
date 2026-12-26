@@ -26,8 +26,13 @@
      */
     const initSettings = () => {
         try {
-            const defaults = { theme: 'paper', font: 'serif', size: 1.125 };
-            let settings = getStorage(SETTINGS_KEY) || defaults;
+            const saved = getStorage(SETTINGS_KEY) || {};
+            const cycle = ['paper', 'white', 'night'];
+            const settings = {
+                theme: cycle.includes(saved.theme) ? saved.theme : 'paper',
+                font: saved.font === 'sans' ? 'sans' : 'serif',
+                size: Number.isFinite(saved.size) ? Math.max(1, Math.min(1.375, saved.size)) : 1.125
+            };
 
             const applySettings = () => {
                 const doc = document.documentElement;
@@ -63,8 +68,7 @@
                     settings.size = Math.min(1.375, settings.size + 0.0625);
                     applySettings();
                 } else if (theme) {
-                    const cycle = ['paper', 'white', 'night'];
-                    let idx = cycle.indexOf(settings.theme);
+                    const idx = cycle.indexOf(settings.theme);
                     settings.theme = cycle[(idx + 1) % cycle.length];
                     applySettings();
                 } else if (font) {
@@ -244,20 +248,15 @@
      */
     const initBottomNav = () => {
         try {
-            const mark = () => {
-                const path = window.location.pathname;
-                const hash = window.location.hash;
-                document.querySelectorAll('.bottom-nav-item').forEach((a) => {
-                    const href = a.getAttribute('href') || '';
-                    let active = false;
-                    if (href === '/') active = (path === '/' || /^\/page\/\d+\/?$/.test(path));
-                    else if (href.startsWith('/')) active = path.startsWith(href);
-                    a.classList.toggle('is-active', active);
-                    if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-                });
-            };
-            mark();
-            window.addEventListener('hashchange', mark);
+            const path = normalizePath(window.location.pathname);
+            document.querySelectorAll('.bottom-nav-item').forEach((a) => {
+                const target = normalizePath(a.pathname);
+                const active = a.hasAttribute('data-home')
+                    ? path.replace(/\/page\/\d+$/, '') === target
+                    : path === target || path.startsWith(target + '/');
+                a.classList.toggle('is-active', active);
+                if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+            });
             const detectToolbar = () => {
                 const found = document.querySelector('[id*="admin-toolbar"], [class*="admin-toolbar"], [id*="gh-admin"], [class*="gh-admin"]');
                 document.body.classList.toggle('has-admin-toolbar', !!found);

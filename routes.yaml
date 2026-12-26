@@ -2,7 +2,7 @@ routes:
   /blog/:
     controller: channel
     template: blog
-    filter: "-(primary_tag:~^'book-')"
+    filter: "tag:-hash-chapter"
 
 collections:
   /:

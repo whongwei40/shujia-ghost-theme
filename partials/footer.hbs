@@ -2,7 +2,9 @@
     <div class="footer-container container">
         <div class="footer-info">
             <h2 class="footer-title">{{@site.title}}</h2>
-            <p class="footer-description">{{@site.description}}</p>
+            {{#if @site.description}}
+                <p class="footer-description">{{@site.description}}</p>
+            {{/if}}
         </div>
         
         <div class="footer-meta">
@@ -10,7 +12,11 @@
                 <a href="{{@site.url}}/books/">{{t "Bookshelf"}}</a>
                 {{#if @site.members_enabled}}
                     {{#unless @member}}
-                        <a href="#/portal/signup" data-portal="signup">{{t "Subscribe"}}</a>
+                        {{#if @site.members_invite_only}}
+                            <a href="#/portal/signin" data-portal="signin">{{t "Sign in"}}</a>
+                        {{else}}
+                            <a href="#/portal/signup" data-portal="signup">{{t "Subscribe"}}</a>
+                        {{/if}}
                     {{/unless}}
                 {{/if}}
                 <a href="{{@site.url}}/rss/" target="_blank" rel="noopener">{{t "RSS"}}</a>

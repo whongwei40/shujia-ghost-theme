@@ -16,14 +16,16 @@
         </div>
     </div>
 
+    {{#get "posts" limit="3" include="authors,tags"}}
+    {{#if posts}}
     <aside class="error-latest">
         <h2 class="section-title">{{t "Latest Posts"}}</h2>
         <div class="post-grid">
-            {{#get "posts" limit="3" include="authors,tags"}}
-                {{#foreach posts}}
-                    {{> "post-card"}}
-                {{/foreach}}
-            {{/get}}
+            {{#foreach posts}}
+                {{> "post-card"}}
+            {{/foreach}}
         </div>
     </aside>
+    {{/if}}
+    {{/get}}
 </section>

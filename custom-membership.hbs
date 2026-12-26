@@ -14,14 +14,15 @@
 {{/post}}
 
 <section class="membership-section">
+{{#if @site.members_enabled}}
     {{#if @member}}
         <div class="member-account-box">
             <p class="member-status-text">{{t "You are logged in as"}} <strong>{{@member.email}}</strong></p>
             <button class="button vermilion" data-portal="account">{{t "Account"}}</button>
         </div>
-    {{/if}}
-
-    {{#if @site.members_enabled}}
+    {{else if @site.members_invite_only}}
+        <button class="button" data-portal="signin">{{t "Sign in"}}</button>
+    {{else}}
         {{#get "tiers" include="monthly_price,yearly_price,benefits" limit="100" as |tiers|}}
             <div class="tier-grid">
                 {{#foreach tiers}}
@@ -48,7 +49,8 @@
                                     </div>
                                     <button class="button" data-portal="signup/{{id}}/monthly">{{t "Subscribe"}}</button>
                                 </div>
-                                {{#if yearly_price}}
+                            {{/if}}
+                            {{#if yearly_price}}
                                 <div class="tier-price-box">
                                     <div class="tier-price">
                                         <span class="price-amount">{{price yearly_price currency=currency}}</span>
@@ -56,21 +58,22 @@
                                     </div>
                                     <button class="button outline" data-portal="signup/{{id}}/yearly">{{t "Subscribe"}}</button>
                                 </div>
-                                {{/if}}
-                            {{else}}
+                            {{/if}}
+                            {{#match type "free"}}
                                 <div class="tier-price-box">
                                     <div class="tier-price">
                                         <span class="price-amount">{{t "Free"}}</span>
                                     </div>
                                     <button class="button" data-portal="signup">{{t "Subscribe free"}}</button>
                                 </div>
-                            {{/if}}
+                            {{/match}}
                         </div>
                     </div>
                 {{/foreach}}
             </div>
         {{/get}}
-    {{else}}
-        <p class="empty-state">{{t "Memberships are not enabled."}}</p>
     {{/if}}
+{{else}}
+    <p class="empty-state">{{t "Memberships are not enabled."}}</p>
+{{/if}}
 </section>
