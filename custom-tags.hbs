@@ -15,7 +15,7 @@
 
 <section class="books-section">
     <h2 class="section-title">{{t "Books"}}</h2>
-    {{#get "tags" filter="slug:~^book-" limit="100" include="count.posts" order="name asc"}}
+    {{#get "tags" filter="slug:~^'book-'" limit="100" include="count.posts" order="name asc"}}
         {{#if tags}}
             <div class="book-grid">
                 {{#foreach tags}}

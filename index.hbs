@@ -1,6 +1,6 @@
 {{!< default}}
 
-    {{#get "tags" filter="slug:~^book-" limit="6" include="count.posts" order="name asc"}}
+    {{#get "tags" filter="slug:~^'book-'" limit="6" include="count.posts" order="name asc"}}
         {{#if tags}}
         <section class="bookshelf">
             <div class="section-header">

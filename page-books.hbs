@@ -13,7 +13,7 @@
     </article>
     {{/post}}
 
-    {{#get "tags" filter="slug:~^book-" limit="100" include="count.posts" order="name asc"}}
+    {{#get "tags" filter="slug:~^'book-'" limit="100" include="count.posts" order="name asc"}}
         <div class="book-grid">
             {{#foreach tags}}
                 {{> "book-card"}}
