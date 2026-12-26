@@ -273,27 +273,53 @@
         try {
             const bar = document.querySelector('.reading-progress-bar');
             const content = document.querySelector('.post-content');
-            if (!bar || !content) return;
+            if (!bar || !content || bar.dataset.tracking === 'true') return;
+            bar.dataset.tracking = 'true';
+
+            const header = document.querySelector('.site-header');
+            const bottomNav = document.querySelector('.bottom-nav');
 
             let ticking = false;
             const updateBar = () => {
-                const rect = content.getBoundingClientRect();
-                const height = content.offsetHeight;
-                const winH = window.innerHeight;
-                const start = rect.top + window.scrollY;
-                const current = window.scrollY - start;
-                let progress = (current / (height - winH)) * 100;
-                progress = Math.max(0, Math.min(100, progress));
-                bar.style.width = progress + '%';
                 ticking = false;
+                const rect = content.getBoundingClientRect();
+                const top = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+                const navRect = bottomNav ? bottomNav.getBoundingClientRect() : null;
+                const bottom = navRect && navRect.height > 0
+                    ? Math.min(window.innerHeight, navRect.top)
+                    : window.innerHeight;
+                const visibleHeight = Math.max(0, bottom - top);
+                const distance = rect.height - visibleHeight;
+
+                let ratio = 0;
+                if (rect.height > 0 && visibleHeight > 0) {
+                    ratio = distance > 0
+                        ? (top - rect.top) / distance
+                        : (rect.bottom <= bottom ? 1 : 0);
+                }
+
+                bar.style.width = Math.max(0, Math.min(1, ratio)) * 100 + '%';
             };
 
-            window.addEventListener('scroll', () => {
-                if (!ticking) {
-                    window.requestAnimationFrame(updateBar);
-                    ticking = true;
-                }
-            }, { passive: true });
+            const queueUpdate = () => {
+                if (ticking) return;
+                ticking = true;
+                window.requestAnimationFrame(updateBar);
+            };
+
+            window.addEventListener('scroll', queueUpdate, { passive: true });
+            window.addEventListener('resize', queueUpdate);
+            window.addEventListener('load', queueUpdate, { once: true });
+            window.addEventListener('pageshow', queueUpdate);
+
+            if (typeof ResizeObserver === 'function') {
+                const observer = new ResizeObserver(queueUpdate);
+                observer.observe(content);
+                const article = content.closest('article');
+                if (article) observer.observe(article);
+            }
+
+            updateBar();
         } catch (err) {}
     };
 
@@ -302,21 +328,108 @@
      */
     const initExternalLinks = () => {
         try {
-            document.querySelectorAll('.post-content a').forEach(link => {
-                if (link.hostname && link.hostname !== window.location.hostname) {
-                    link.setAttribute('target', '_blank');
-                    link.setAttribute('rel', 'noopener noreferrer');
+            document.querySelectorAll('.gh-content a[href], .post-feature-image a[href]').forEach(link => {
+                if (!(link instanceof HTMLAnchorElement)) return;
+
+                const isWebLink = link.protocol === 'http:' || link.protocol === 'https:';
+                const external = isWebLink && link.origin !== window.location.origin;
+
+                if (external && link.closest('.post-content')
+                    && !link.hasAttribute('target') && !link.hasAttribute('download')) {
+                    link.target = '_blank';
+                }
+
+                if (link.target.toLowerCase() === '_blank') {
+                    link.relList.remove('opener');
+                    link.relList.add('noopener');
+                    if (external) link.relList.add('noreferrer');
                 }
             });
         } catch (err) {}
     };
 
+    const initSharing = () => {
+        const group = document.querySelector('article.post > .post-footer > .post-share');
+        if (!group || group.dataset.bound === 'true') return;
+
+        const field = group.querySelector('.post-share-url');
+        const copy = group.querySelector('.js-copy-link');
+        const share = group.querySelector('.js-share');
+        const status = group.querySelector('.post-share-status');
+        if (!field || !field.value || !copy || !share || !status) return;
+
+        group.dataset.bound = 'true';
+        const url = field.value;
+
+        const manualCopy = () => {
+            field.focus();
+            field.select();
+            status.textContent = group.dataset.manual;
+        };
+
+        field.addEventListener('click', () => field.select());
+
+        copy.addEventListener('click', async () => {
+            status.textContent = '';
+            try {
+                if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+                    manualCopy();
+                    return;
+                }
+                await navigator.clipboard.writeText(url);
+                status.textContent = group.dataset.copied;
+            } catch (err) {
+                manualCopy();
+            }
+        });
+        copy.hidden = false;
+
+        if (typeof navigator.share !== 'function') return;
+
+        share.addEventListener('click', async () => {
+            status.textContent = '';
+            try {
+                await navigator.share({ title: document.title, url });
+            } catch (err) {
+                if (!err || err.name !== 'AbortError') manualCopy();
+            }
+        });
+        share.hidden = false;
+    };
+
     // Run
+    initSharing();
     initSettings();
     initChapters();
     initBookLists();
     initBottomNav();
     initProgressBar();
     initExternalLinks();
+
+    const initThemeColor = () => {
+        if (!document.head || document.head.querySelector('meta[name="theme-color" i]')) return;
+
+        const root = document.documentElement;
+        const meta = document.createElement('meta');
+        meta.name = 'theme-color';
+
+        const syncColor = () => {
+            const color = window.getComputedStyle(root).getPropertyValue('--bg').trim();
+            if (color && meta.content !== color) meta.content = color;
+        };
+
+        syncColor();
+        if (!meta.content) return;
+        document.head.appendChild(meta);
+
+        if (typeof MutationObserver === 'function') {
+            new MutationObserver(syncColor).observe(root, {
+                attributes: true,
+                attributeFilter: ['data-theme']
+            });
+        }
+    };
+
+    initThemeColor();
 
 })();

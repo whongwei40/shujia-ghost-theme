@@ -37,9 +37,7 @@
     </header>
 
     {{#if feature_image}}
-    <figure class="post-feature-image">
-        <img src="{{img_url feature_image size="l"}}" alt="{{#if feature_image_alt}}{{feature_image_alt}}{{else}}{{title}}{{/if}}">
-    </figure>
+        {{> "feature-image"}}
     {{/if}}
 
     <div class="reading-toolbar">
@@ -56,7 +54,7 @@
     {{#unless access}}
     {{#if @site.members_enabled}}
     <section class="paywall-cta">
-        <h3 class="paywall-title">{{t "This post is for subscribers only"}}</h3>
+        <h2 class="paywall-title">{{t "This post is for subscribers only"}}</h2>
         {{#if @member}}
             <button class="btn btn-primary" data-portal="account">{{t "Account"}}</button>
         {{else if @site.members_invite_only}}
@@ -71,6 +69,18 @@
     {{/unless}}
 
     <footer class="post-footer">
+        <div class="post-share"
+            data-copied="{{t "Link copied. Paste it into WeChat or another app."}}"
+            data-manual="{{t "Select the link and copy it manually."}}">
+            <label class="post-share-label">
+                <span>{{t "Post link"}}</span>
+                <input class="post-share-url" type="url" dir="ltr" readonly value="{{url absolute="true"}}">
+            </label>
+            <button type="button" class="btn btn-secondary js-copy-link" hidden>{{t "Copy link"}}</button>
+            <button type="button" class="btn btn-primary js-share" hidden>{{t "Share"}}</button>
+            <span class="post-share-status" role="status" aria-atomic="true"></span>
+        </div>
+
         <div class="post-tags">
             {{#foreach tags}}
                 <a href="{{url}}" class="tag-link">{{name}}</a>
@@ -106,10 +116,10 @@
 
     {{#get "posts" limit="3" filter="id:-{{id}}" order="published_at desc"}}
     <section class="related-posts">
-        <h3 class="related-title">{{t "Latest Posts"}}</h3>
+        <h2 class="related-title">{{t "Latest Posts"}}</h2>
         <div class="post-feed">
             {{#foreach posts}}
-                {{> "post-card"}}
+                {{> "post-card" nested=true}}
             {{/foreach}}
         </div>
     </section>

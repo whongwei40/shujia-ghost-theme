@@ -1,5 +1,7 @@
 {{!< default}}
 
+    <h1 class="index-heading">{{@site.title}}</h1>
+
     {{#get "tags" filter="slug:~^'book-'" limit="6" include="count.posts" order="name asc"}}
         {{#if tags}}
         <section class="bookshelf">
@@ -9,7 +11,7 @@
             </div>
             <div class="book-grid">
                 {{#foreach tags}}
-                    {{> "book-card"}}
+                    {{> "book-card" nested=true}}
                 {{/foreach}}
             </div>
         </section>
@@ -22,7 +24,7 @@
         </div>
         <div class="post-list">
             {{#foreach posts}}
-                {{> "post-card"}}
+                {{> "post-card" nested=true}}
             {{else}}
                 <p class="empty-state">{{t "No posts found."}}</p>
             {{/foreach}}

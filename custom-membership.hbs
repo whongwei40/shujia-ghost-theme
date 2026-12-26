@@ -28,7 +28,7 @@
                 {{#foreach tiers}}
                     <div class="tier-card {{#if featured}}featured{{/if}}">
                         <header class="tier-header">
-                            <h3 class="tier-name">{{name}}</h3>
+                            <h2 class="tier-name" id="tier-name-{{id}}">{{name}}</h2>
                             {{#if description}}<p class="tier-description">{{description}}</p>{{/if}}
                         </header>
 
@@ -43,20 +43,26 @@
                         <div class="tier-actions">
                             {{#if monthly_price}}
                                 <div class="tier-price-box">
-                                    <div class="tier-price">
+                                    <div class="tier-price" id="tier-monthly-price-{{id}}">
                                         <span class="price-amount">{{price monthly_price currency=currency}}</span>
                                         <span class="price-interval">{{t "/month"}}</span>
                                     </div>
-                                    <button class="button" data-portal="signup/{{id}}/monthly">{{t "Subscribe"}}</button>
+                                    <button type="button" class="button" data-portal="signup/{{id}}/monthly"
+                                        aria-labelledby="tier-monthly-action-{{id}} tier-name-{{id}} tier-monthly-price-{{id}}">
+                                        <span id="tier-monthly-action-{{id}}">{{t "Subscribe"}}</span>
+                                    </button>
                                 </div>
                             {{/if}}
                             {{#if yearly_price}}
                                 <div class="tier-price-box">
-                                    <div class="tier-price">
+                                    <div class="tier-price" id="tier-yearly-price-{{id}}">
                                         <span class="price-amount">{{price yearly_price currency=currency}}</span>
                                         <span class="price-interval">{{t "/year"}}</span>
                                     </div>
-                                    <button class="button outline" data-portal="signup/{{id}}/yearly">{{t "Subscribe"}}</button>
+                                    <button type="button" class="button outline" data-portal="signup/{{id}}/yearly"
+                                        aria-labelledby="tier-yearly-action-{{id}} tier-name-{{id}} tier-yearly-price-{{id}}">
+                                        <span id="tier-yearly-action-{{id}}">{{t "Subscribe"}}</span>
+                                    </button>
                                 </div>
                             {{/if}}
                             {{#match type "free"}}
@@ -64,7 +70,10 @@
                                     <div class="tier-price">
                                         <span class="price-amount">{{t "Free"}}</span>
                                     </div>
-                                    <button class="button" data-portal="signup">{{t "Subscribe free"}}</button>
+                                    <button type="button" class="button" data-portal="signup"
+                                        aria-labelledby="tier-free-action-{{id}} tier-name-{{id}}">
+                                        <span id="tier-free-action-{{id}}">{{t "Subscribe free"}}</span>
+                                    </button>
                                 </div>
                             {{/match}}
                         </div>

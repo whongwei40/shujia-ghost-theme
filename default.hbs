@@ -28,10 +28,12 @@
 </head>
 <body class="{{body_class}}">
 
+    <a class="skip-link" href="#site-main">{{t "Skip to content"}}</a>
+
     <div class="site-wrapper">
         {{> "header"}}
 
-        <main class="site-main">
+        <main class="site-main" id="site-main" tabindex="-1">
             {{{body}}}
         </main>
 
