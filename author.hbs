@@ -1,25 +1,53 @@
 {{!< default}}
 
+
     {{#author}}
     <header class="author-header">
-        {{#if profile_image}}
-            <img class="author-profile-image" src="{{img_url profile_image size="s"}}" alt="{{name}}">
+        {{#if cover_image}}
+            <img class="author-cover" src="{{img_url cover_image size="xl"}}" alt="">
         {{/if}}
-        <div class="author-info">
-            <h1 class="author-title">{{name}}</h1>
+        
+        <div class="author-profile">
+            {{#if profile_image}}
+                <img class="author-avatar" src="{{img_url profile_image size="s"}}" alt="{{name}}">
+            {{/if}}
+            <h1 class="author-name">{{name}}</h1>
             {{#if bio}}
                 <p class="author-bio">{{bio}}</p>
             {{/if}}
+            
             <div class="author-meta">
-                <span class="post-count">{{plural count.posts empty=(t "No posts") singular=(t "% Post") plural=(t "% Posts")}}</span>
+                <span class="author-stats">{{plural count.posts empty=(t "No posts") singular=(t "1 Post") plural=(t "% Posts")}}</span>
+                {{#if location}}
+                    <span class="sep">·</span>
+                    <span class="author-location">{{location}}</span>
+                {{/if}}
+                {{#if website}}
+                    <span class="sep">·</span>
+                    <a href="{{website}}" target="_blank" rel="noopener">{{t "Website"}}</a>
+                {{/if}}
+                {{#if twitter}}
+                    <span class="sep">·</span>
+                    <a href="{{social_url type="twitter"}}" target="_blank" rel="noopener">Twitter</a>
+                {{/if}}
+                {{#if facebook}}
+                    <span class="sep">·</span>
+                    <a href="{{social_url type="facebook"}}" target="_blank" rel="noopener">Facebook</a>
+                {{/if}}
+                <span class="sep">·</span>
+                <a href="{{url}}rss/" target="_blank" rel="noopener">RSS</a>
             </div>
         </div>
     </header>
     {{/author}}
 
-    <div class="post-list">
+    <div class="post-feed">
         {{#foreach posts}}
             {{> "post-card"}}
+        {{else}}
+            <p class="empty-state">{{t "No posts found."}}</p>
         {{/foreach}}
     </div>
+
     {{pagination}}
+

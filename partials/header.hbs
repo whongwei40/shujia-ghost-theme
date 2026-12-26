@@ -18,7 +18,7 @@
                 <ul class="nav">
                     <li><a href="/">{{t "Home"}}</a></li>
                     <li><a href="/books/">{{t "Bookshelf"}}</a></li>
-                    <li><a href="/about/">{{t "About"}}</a></li>
+                    <li><a href="/tags/">{{t "Tags"}}</a></li>
                 </ul>
             {{/if}}
         </nav>
@@ -28,9 +28,15 @@
                 <span class="search-label">{{t "Search"}}</span>
             </button>
             {{#if @site.members_enabled}}
-                <button class="subscribe-button" data-portal="signup">
-                    {{t "Subscribe"}}
-                </button>
+                {{#if @member}}
+                    <button class="account-button" data-portal="account">
+                        {{t "Account"}}
+                    </button>
+                {{else}}
+                    <button class="subscribe-button" data-portal="signup">
+                        {{t "Subscribe"}}
+                    </button>
+                {{/if}}
             {{/if}}
         </div>
     </div>

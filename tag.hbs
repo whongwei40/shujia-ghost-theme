@@ -1,46 +1,144 @@
 {{!< default}}
 
-    {{#tag}}
-    <header class="tag-header">
-        {{#if feature_image}}
-            <img class="tag-cover" src="{{img_url feature_image size="m"}}" alt="{{name}}">
-        {{/if}}
-        <div class="tag-info">
-            <h1 class="tag-title">{{name}}</h1>
-            {{#if description}}
-                <p class="tag-description">{{description}}</p>
-            {{/if}}
-            <div class="tag-meta">
-                <span class="chapter-count">{{plural ../pagination.total empty=(t "No chapters") singular=(t "% Chapter") plural=(t "% Chapters")}}</span>
-                <a href="{{url}}rss/" class="tag-rss" target="_blank" rel="noopener">{{t "Subscribe"}}</a>
-            </div>
-            <div class="tag-actions">
-                <a href="#" class="btn btn-primary js-start-reading" data-book-slug="{{slug}}">{{t "Start Reading"}}</a>
-                <a href="#" class="btn btn-secondary js-continue" data-book-slug="{{slug}}" style="display: none;">{{t "Continue Reading"}}</a>
-            </div>
-        </div>
-    </header>
-    {{/tag}}
 
-    <div class="tag-content">
-        {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100"}}
-            {{#if posts}}
-                <ol class="chapter-list">
-                    {{#foreach posts}}
-                    <li class="chapter-item js-chapter" data-url="{{url}}">
-                        <span class="chapter-number">{{@number}}</span>
-                        <a href="{{url}}" class="chapter-link">{{title}}</a>
-                        <time class="chapter-date" datetime="{{date format="YYYY-MM-DD"}}">{{date format="YYYY-MM-DD"}}</time>
-                    </li>
-                    {{/foreach}}
-                </ol>
-            {{else}}
-                <div class="post-list">
-                    {{#foreach ../posts}}
-                        {{> "post-card"}}
-                    {{/foreach}}
+    {{#match tag.slug "~^" "book-"}}
+        <header class="book-header">
+            {{#if tag.feature_image}}
+                <div class="book-cover">
+                    <img src="{{img_url tag.feature_image size="m"}}" alt="{{tag.name}}">
                 </div>
-                {{pagination}}
             {{/if}}
-        {{/get}}
-    </div>
+            <div class="book-info">
+                <h1 class="book-title">{{tag.name}}</h1>
+                <div class="book-meta">
+                    <span class="chapter-count">{{plural pagination.total empty=(t "No chapters") singular=(t "1 Chapter") plural=(t "% Chapters")}}</span>
+                    <span class="sep">·</span>
+                    <a href="{{tag.url}}rss/" class="book-rss" target="_blank" rel="noopener">{{t "RSS Feed"}}</a>
+                </div>
+                {{#if tag.description}}
+                    <div class="book-synopsis">{{tag.description}}</div>
+                {{/if}}
+                <div class="book-actions">
+                    <a href="#" class="btn btn-primary js-start-reading" data-book-slug="{{tag.slug}}">{{t "Start Reading"}}</a>
+                    <a href="#" class="btn btn-secondary js-continue" data-book-slug="{{tag.slug}}" style="display: none;">{{t "Continue Reading"}}</a>
+                </div>
+            </div>
+        </header>
+
+        <div class="book-content">
+            <h2 class="section-title">{{t "Table of Contents"}}</h2>
+            <ol class="chapter-list">
+                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="1"}}
+                    {{#foreach posts}}
+                        <li class="chapter-item js-chapter" data-url="{{url}}">
+                            <span class="chapter-number" aria-hidden="true"></span>
+                            <a href="{{url}}" class="chapter-link">{{title}}</a>
+                            <time class="chapter-date" datetime="{{date format="YYYY-MM-DD"}}">{{date format="YYYY-MM-DD"}}</time>
+                        </li>
+                    {{/foreach}}
+                {{/get}}
+                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="2"}}
+                    {{#foreach posts}}
+                        <li class="chapter-item js-chapter" data-url="{{url}}">
+                            <span class="chapter-number" aria-hidden="true"></span>
+                            <a href="{{url}}" class="chapter-link">{{title}}</a>
+                            <time class="chapter-date" datetime="{{date format="YYYY-MM-DD"}}">{{date format="YYYY-MM-DD"}}</time>
+                        </li>
+                    {{/foreach}}
+                {{/get}}
+                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="3"}}
+                    {{#foreach posts}}
+                        <li class="chapter-item js-chapter" data-url="{{url}}">
+                            <span class="chapter-number" aria-hidden="true"></span>
+                            <a href="{{url}}" class="chapter-link">{{title}}</a>
+                            <time class="chapter-date" datetime="{{date format="YYYY-MM-DD"}}">{{date format="YYYY-MM-DD"}}</time>
+                        </li>
+                    {{/foreach}}
+                {{/get}}
+                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="4"}}
+                    {{#foreach posts}}
+                        <li class="chapter-item js-chapter" data-url="{{url}}">
+                            <span class="chapter-number" aria-hidden="true"></span>
+                            <a href="{{url}}" class="chapter-link">{{title}}</a>
+                            <time class="chapter-date" datetime="{{date format="YYYY-MM-DD"}}">{{date format="YYYY-MM-DD"}}</time>
+                        </li>
+                    {{/foreach}}
+                {{/get}}
+                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="5"}}
+                    {{#foreach posts}}
+                        <li class="chapter-item js-chapter" data-url="{{url}}">
+                            <span class="chapter-number" aria-hidden="true"></span>
+                            <a href="{{url}}" class="chapter-link">{{title}}</a>
+                            <time class="chapter-date" datetime="{{date format="YYYY-MM-DD"}}">{{date format="YYYY-MM-DD"}}</time>
+                        </li>
+                    {{/foreach}}
+                {{/get}}
+                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="6"}}
+                    {{#foreach posts}}
+                        <li class="chapter-item js-chapter" data-url="{{url}}">
+                            <span class="chapter-number" aria-hidden="true"></span>
+                            <a href="{{url}}" class="chapter-link">{{title}}</a>
+                            <time class="chapter-date" datetime="{{date format="YYYY-MM-DD"}}">{{date format="YYYY-MM-DD"}}</time>
+                        </li>
+                    {{/foreach}}
+                {{/get}}
+                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="7"}}
+                    {{#foreach posts}}
+                        <li class="chapter-item js-chapter" data-url="{{url}}">
+                            <span class="chapter-number" aria-hidden="true"></span>
+                            <a href="{{url}}" class="chapter-link">{{title}}</a>
+                            <time class="chapter-date" datetime="{{date format="YYYY-MM-DD"}}">{{date format="YYYY-MM-DD"}}</time>
+                        </li>
+                    {{/foreach}}
+                {{/get}}
+                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="8"}}
+                    {{#foreach posts}}
+                        <li class="chapter-item js-chapter" data-url="{{url}}">
+                            <span class="chapter-number" aria-hidden="true"></span>
+                            <a href="{{url}}" class="chapter-link">{{title}}</a>
+                            <time class="chapter-date" datetime="{{date format="YYYY-MM-DD"}}">{{date format="YYYY-MM-DD"}}</time>
+                        </li>
+                    {{/foreach}}
+                {{/get}}
+                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="9"}}
+                    {{#foreach posts}}
+                        <li class="chapter-item js-chapter" data-url="{{url}}">
+                            <span class="chapter-number" aria-hidden="true"></span>
+                            <a href="{{url}}" class="chapter-link">{{title}}</a>
+                            <time class="chapter-date" datetime="{{date format="YYYY-MM-DD"}}">{{date format="YYYY-MM-DD"}}</time>
+                        </li>
+                    {{/foreach}}
+                {{/get}}
+                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="10"}}
+                    {{#foreach posts}}
+                        <li class="chapter-item js-chapter" data-url="{{url}}">
+                            <span class="chapter-number" aria-hidden="true"></span>
+                            <a href="{{url}}" class="chapter-link">{{title}}</a>
+                            <time class="chapter-date" datetime="{{date format="YYYY-MM-DD"}}">{{date format="YYYY-MM-DD"}}</time>
+                        </li>
+                    {{/foreach}}
+                {{/get}}
+            </ol>
+        </div>
+    {{else}}
+        <header class="archive-header">
+            <h1 class="archive-title">{{tag.name}}</h1>
+            {{#if tag.description}}
+                <p class="archive-description">{{tag.description}}</p>
+            {{/if}}
+            <div class="archive-meta">
+                <span>{{plural pagination.total empty=(t "No posts") singular=(t "1 Post") plural=(t "% Posts")}}</span>
+                <span class="sep">·</span>
+                <a href="{{tag.url}}rss/" target="_blank" rel="noopener">{{t "RSS Feed"}}</a>
+            </div>
+        </header>
+
+        <div class="post-feed">
+            {{#foreach posts}}
+                {{> "post-card"}}
+            {{/foreach}}
+        </div>
+
+        {{pagination}}
+    {{/match}}
+

@@ -7,6 +7,12 @@
         
         <div class="footer-meta">
             <nav class="footer-nav">
+                <a href="{{@site.url}}/books/">{{t "Bookshelf"}}</a>
+                {{#if @site.members_enabled}}
+                    {{#unless @member}}
+                        <a href="#/portal/signup" data-portal="signup">{{t "Subscribe"}}</a>
+                    {{/unless}}
+                {{/if}}
                 <a href="{{@site.url}}/rss/" target="_blank" rel="noopener">{{t "RSS"}}</a>
             </nav>
             <div class="footer-copyright">

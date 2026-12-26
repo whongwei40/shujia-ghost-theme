@@ -1,0 +1,27 @@
+{{#if pages}}
+{{#match pages ">" 1}}
+<nav class="pagination" aria-label="{{t "Pagination"}}">
+    <div class="pagination-prev">
+        {{#if prev}}
+            <a class="pagination-link" href="{{page_url prev}}">
+                <span aria-hidden="true">&larr;</span> {{t "Newer Posts"}}
+            </a>
+        {{else}}
+            <span class="pagination-disabled"><span aria-hidden="true">&larr;</span> {{t "Newer Posts"}}</span>
+        {{/if}}
+    </div>
+    
+    <span class="pagination-info">{{t "Page {page} of {pages}" page=page pages=pages}}</span>
+
+    <div class="pagination-next">
+        {{#if next}}
+            <a class="pagination-link" href="{{page_url next}}">
+                {{t "Older Posts"}} <span aria-hidden="true">&rarr;</span>
+            </a>
+        {{else}}
+            <span class="pagination-disabled">{{t "Older Posts"}} <span aria-hidden="true">&rarr;</span></span>
+        {{/if}}
+    </div>
+</nav>
+{{/match}}
+{{/if}}

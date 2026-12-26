@@ -38,7 +38,7 @@
                 const themeBtn = document.querySelector('.js-theme-cycle');
                 if (themeBtn) {
                     const labels = { paper: '纸白', white: '纯白', night: '夜间' };
-                    themeBtn.textContent = `纸色：${labels[settings.theme] || '纸白'}`;
+                    themeBtn.textContent = labels[settings.theme] || '纸白';
                 }
 
                 const fontBtn = document.querySelector('.js-font-toggle');
@@ -87,9 +87,22 @@
             const chapterDataEl = document.getElementById('chapter-data');
             if (!bookSlug || !bookSlug.startsWith('book-') || !chapterDataEl) return;
 
-            const chapters = JSON.parse(chapterDataEl.textContent);
+            let chapters = [];
+            const rawContent = chapterDataEl.textContent.trim();
+            
+            if (rawContent.startsWith('[')) {
+                try {
+                    const parsed = JSON.parse(rawContent);
+                    chapters = parsed.map(item => typeof item === 'string' ? item : item.url);
+                } catch (e) { chapters = []; }
+            } else {
+                chapters = rawContent.split('\n').map(line => line.trim()).filter(line => line.length > 0);
+            }
+
+            if (chapters.length === 0) return;
+
             const currentPath = normalizePath(window.location.pathname);
-            const currentIndex = chapters.findIndex(c => normalizePath(new URL(c.url, window.location.origin).pathname) === currentPath);
+            const currentIndex = chapters.findIndex(url => normalizePath(new URL(url, window.location.origin).pathname) === currentPath);
 
             if (currentIndex === -1) return;
 
@@ -103,20 +116,22 @@
                 const nextBtn = nav.querySelector('.js-next-chapter');
                 const indexBtn = nav.querySelector('.js-chapter-index');
 
-                const setupLink = (btn, chapter) => {
-                    if (chapter) {
-                        btn.href = chapter.url;
-                        btn.classList.remove('is-disabled');
-                        btn.removeAttribute('aria-disabled');
-                    } else {
-                        btn.removeAttribute('href');
-                        btn.classList.add('is-disabled');
-                        btn.setAttribute('aria-disabled', 'true');
+                const setupLink = (btn, url) => {
+                    if (btn) {
+                        if (url) {
+                            btn.href = url;
+                            btn.classList.remove('is-disabled');
+                            btn.removeAttribute('aria-disabled');
+                        } else {
+                            btn.removeAttribute('href');
+                            btn.classList.add('is-disabled');
+                            btn.setAttribute('aria-disabled', 'true');
+                        }
                     }
                 };
 
-                if (prevBtn) setupLink(prevBtn, chapters[currentIndex - 1]);
-                if (nextBtn) setupLink(nextBtn, chapters[currentIndex + 1]);
+                setupLink(prevBtn, chapters[currentIndex - 1]);
+                setupLink(nextBtn, chapters[currentIndex + 1]);
                 if (indexBtn) indexBtn.href = post.dataset.bookUrl || '#';
             }
 
@@ -145,7 +160,6 @@
 
             saveProgress();
 
-            // Throttle scroll save
             let ticking = false;
             window.addEventListener('scroll', () => {
                 if (!ticking) {
@@ -161,7 +175,7 @@
     };
 
     /**
-     * 3 & 4. Continue Reading & Chapter List State
+     * 3. Continue Reading & Chapter List State
      */
     const initBookLists = () => {
         try {
@@ -173,50 +187,79 @@
                 const p = allProgress[slug];
                 if (p && p.url) {
                     btn.href = p.url + '#continue';
-                    btn.textContent = '继续阅读';
                     btn.hidden = false;
                     btn.style.display = 'inline-flex';
+                } else {
+                    btn.hidden = true;
+                    btn.style.display = 'none';
                 }
             });
 
             // Start reading buttons
             document.querySelectorAll('.js-start-reading').forEach(btn => {
-                const slug = btn.dataset.bookSlug;
-                // Find first chapter in same container if possible
-                const container = btn.closest('.book-card, .tag-header, body');
+                const container = btn.closest('.book-card, .tag-header, .post-content') || document;
                 const firstChapter = container.querySelector('.js-chapter[data-url]');
                 if (firstChapter) {
                     btn.href = firstChapter.dataset.url;
-                } else if (!btn.getAttribute('href')) {
+                    btn.hidden = false;
+                } else {
                     btn.hidden = true;
+                    btn.style.display = 'none';
                 }
             });
 
             // Chapter list decoration
-            const pageSlugEl = document.querySelector('.js-start-reading[data-book-slug], .js-continue[data-book-slug]');
-            document.querySelectorAll('.js-chapter').forEach(li => {
-                const slugElement = li.closest('[data-book-slug]') || pageSlugEl;
+            document.querySelectorAll('.chapter-list').forEach(list => {
+                const slugElement = list.closest('[data-book-slug]');
                 const slug = slugElement ? slugElement.dataset.bookSlug : null;
                 if (!slug || !allProgress[slug]) return;
 
                 const p = allProgress[slug];
-                const liUrl = normalizePath(new URL(li.dataset.url, window.location.origin).pathname);
                 const savedUrl = normalizePath(p.url);
-
-                if (liUrl === savedUrl) {
-                    li.classList.add('is-current');
-                    const status = document.createElement('span');
-                    status.className = 'chapter-status';
-                    status.textContent = '上次读到';
-                    li.appendChild(status);
-                }
+                const items = Array.from(list.querySelectorAll('.js-chapter'));
                 
-                // Simple heuristic: if index is known, mark read
-                const chapters = Array.from(li.parentNode.querySelectorAll('.js-chapter'));
-                const currentIdxInList = chapters.findIndex(item => normalizePath(new URL(item.dataset.url, window.location.origin).pathname) === savedUrl);
-                const thisIdx = chapters.indexOf(li);
-                if (currentIdxInList !== -1 && thisIdx < currentIdxInList) {
-                    li.classList.add('is-read');
+                let currentFoundIndex = -1;
+
+                items.forEach((li, idx) => {
+                    const liUrl = normalizePath(new URL(li.dataset.url, window.location.origin).pathname);
+                    if (liUrl === savedUrl) {
+                        li.classList.add('is-current');
+                        currentFoundIndex = idx;
+                    }
+                });
+
+                if (currentFoundIndex !== -1) {
+                    items.forEach((li, idx) => {
+                        if (idx < currentFoundIndex) {
+                            li.classList.add('is-read');
+                        }
+                    });
+                }
+            });
+        } catch (err) {}
+    };
+
+    /**
+     * 4. Bottom Nav Active State
+     */
+    const initBottomNav = () => {
+        try {
+            const path = window.location.pathname;
+            const isHome = path === '/' || /^\/page\/\d+\/?$/.test(path);
+            const isBooks = path.startsWith('/books/');
+            const isAbout = path.startsWith('/about/');
+
+            document.querySelectorAll('.bottom-nav-item a').forEach((a, idx) => {
+                const href = a.getAttribute('href');
+                let active = false;
+
+                if (idx === 0 && isHome) active = true;
+                else if (href && href.includes('/books/') && isBooks) active = true;
+                else if (href && href.includes('/about/') && isAbout) active = true;
+
+                if (active) {
+                    a.classList.add('is-active');
+                    a.setAttribute('aria-current', 'page');
                 }
             });
         } catch (err) {}
@@ -229,18 +272,16 @@
         try {
             const bar = document.querySelector('.reading-progress-bar');
             const content = document.querySelector('.post-content');
-            if (!bar || !content) {
-                if (bar && bar.parentElement) bar.parentElement.style.display = 'none';
-                return;
-            }
+            if (!bar || !content) return;
 
             let ticking = false;
             const updateBar = () => {
                 const rect = content.getBoundingClientRect();
                 const height = content.offsetHeight;
+                const winH = window.innerHeight;
                 const start = rect.top + window.scrollY;
                 const current = window.scrollY - start;
-                let progress = (current / (height - window.innerHeight)) * 100;
+                let progress = (current / (height - winH)) * 100;
                 progress = Math.max(0, Math.min(100, progress));
                 bar.style.width = progress + '%';
                 ticking = false;
@@ -256,12 +297,11 @@
     };
 
     /**
-     * 7. External Links
+     * 6. External Links
      */
     const initExternalLinks = () => {
         try {
-            const links = document.querySelectorAll('.post-content a');
-            links.forEach(link => {
+            document.querySelectorAll('.post-content a').forEach(link => {
                 if (link.hostname && link.hostname !== window.location.hostname) {
                     link.setAttribute('target', '_blank');
                     link.setAttribute('rel', 'noopener noreferrer');
@@ -270,10 +310,11 @@
         } catch (err) {}
     };
 
-    // Initialize all
+    // Run
     initSettings();
     initChapters();
     initBookLists();
+    initBottomNav();
     initProgressBar();
     initExternalLinks();
 
