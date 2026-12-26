@@ -1,4 +1,4 @@
-/* Shujia v0.4.1 - mobile-first redesign (390px primary canvas) */
+/* Shujia v0.4.2 - mobile-first redesign (390px primary canvas) */
 :root {
     --font-sans: "Noto Sans SC", "PingFang SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --font-serif: "Noto Serif SC", "Songti SC", Georgia, serif;
@@ -1346,4 +1346,11 @@ main > .book-content .chapter-list { margin-inline: 0; }
     .footer-meta { flex-shrink: 0; align-items: flex-end; }
     .footer-nav { flex-flow: row nowrap; }
     .page-books .page-content { max-width: 1080px; padding-inline: 20px; }
+}
+
+/* v0.4.2 /books/ page title alignment fix (Gemini-generated, reviewed) */
+.page-books .page-header {
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 0;
 }
