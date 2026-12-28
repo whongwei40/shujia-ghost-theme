@@ -50,7 +50,6 @@
                 if (fontBtn) {
                     fontBtn.textContent = settings.font === 'serif' ? '宋体' : '黑体';
                 }
-                setStorage(SETTINGS_KEY, settings);
             };
 
             applySettings();
@@ -63,18 +62,18 @@
 
                 if (dec) {
                     settings.size = Math.max(1, settings.size - 0.0625);
-                    applySettings();
                 } else if (inc) {
                     settings.size = Math.min(1.375, settings.size + 0.0625);
-                    applySettings();
                 } else if (theme) {
                     const idx = cycle.indexOf(settings.theme);
                     settings.theme = cycle[(idx + 1) % cycle.length];
-                    applySettings();
                 } else if (font) {
                     settings.font = settings.font === 'serif' ? 'sans' : 'serif';
-                    applySettings();
+                } else {
+                    return;
                 }
+                applySettings();
+                setStorage(SETTINGS_KEY, settings);
             });
         } catch (err) {}
     };
@@ -141,7 +140,9 @@
 
             // Save Progress
             const saveProgress = () => {
-                const allProgress = getStorage(PROGRESS_KEY) || {};
+                const saved = getStorage(PROGRESS_KEY);
+                const allProgress = saved && typeof saved === 'object' && !Array.isArray(saved)
+                    ? saved : {};
                 allProgress[bookSlug] = {
                     url: window.location.pathname,
                     title: document.title,
@@ -164,16 +165,23 @@
 
             saveProgress();
 
-            let ticking = false;
+            let saveTimer = null;
+            const flushProgress = () => {
+                if (saveTimer === null) return;
+                window.clearTimeout(saveTimer);
+                saveTimer = null;
+                saveProgress();
+            };
+
             window.addEventListener('scroll', () => {
-                if (!ticking) {
-                    window.requestAnimationFrame(() => {
-                        saveProgress();
-                        ticking = false;
-                    });
-                    ticking = true;
+                if (saveTimer === null) {
+                    saveTimer = window.setTimeout(flushProgress, 250);
                 }
             }, { passive: true });
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) flushProgress();
+            });
+            window.addEventListener('pagehide', flushProgress);
 
         } catch (err) {}
     };
@@ -258,11 +266,11 @@
                 if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
             });
             const detectToolbar = () => {
-                const found = document.querySelector('[id*="admin-toolbar"], [class*="admin-toolbar"], [id*="gh-admin"], [class*="gh-admin"]');
+                const found = document.body.querySelector('[id*="admin-toolbar"], [class*="admin-toolbar"], [id*="gh-admin"], [class*="gh-admin"]');
                 document.body.classList.toggle('has-admin-toolbar', !!found);
             };
             detectToolbar();
-            new MutationObserver(detectToolbar).observe(document.documentElement, { childList: true, subtree: true });
+            new MutationObserver(detectToolbar).observe(document.body, { childList: true, subtree: true });
         } catch (err) {}
     };
 
