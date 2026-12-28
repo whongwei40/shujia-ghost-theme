@@ -1,0 +1,29 @@
+{{#with this as |directory|}}
+    {{#get "tags" filter=directory.query limit="100" page=directory.pageNumber include="count.posts" order="name asc, slug asc" as |items pager|}}
+        {{#if items}}
+            {{#unless directory.laterPage}}
+                <div class="{{#if directory.books}}book-grid{{else}}tag-list{{/if}}">
+            {{/unless}}
+            {{#foreach items}}
+                {{#if directory.books}}
+                    {{> "book-card" nested=directory.nested laterPage=directory.laterPage}}
+                {{else}}
+                    <a href="{{url}}" class="tag-row">
+                        <span class="tag-name">{{name}}</span>
+                        <span class="tag-count">{{count.posts}}</span>
+                    </a>
+                {{/if}}
+            {{/foreach}}
+            {{#if pager.next}}
+                {{> "tag-directory" directory pageNumber=pager.next laterPage=true}}
+            {{/if}}
+            {{#unless directory.laterPage}}
+                </div>
+            {{/unless}}
+        {{else}}
+            {{#unless directory.laterPage}}
+                <p class="empty-state">{{#if directory.books}}{{t "No books found."}}{{else}}{{t "No tags found."}}{{/if}}</p>
+            {{/unless}}
+        {{/if}}
+    {{/get}}
+{{/with}}

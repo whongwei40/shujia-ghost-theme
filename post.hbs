@@ -115,6 +115,7 @@
     </section>
 
     {{#get "posts" limit="3" filter="id:-{{id}}" order="published_at desc"}}
+    {{#if posts}}
     <section class="related-posts">
         <h2 class="related-title">{{t "Latest Posts"}}</h2>
         <div class="post-feed">
@@ -123,6 +124,7 @@
             {{/foreach}}
         </div>
     </section>
+    {{/if}}
     {{/get}}
 
 </article>

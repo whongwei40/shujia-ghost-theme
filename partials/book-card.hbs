@@ -8,7 +8,7 @@
                      srcset="{{img_url feature_image size="s"}} 300w,
                              {{img_url feature_image size="m"}} 600w"
                      sizes="(min-width: 900px) 200px, (min-width: 732px) 220px, (min-width: 640px) calc((100vw - 72px) / 3), (min-width: 496px) 220px, calc((100vw - 56px) / 2)"
-                     loading="{{#if @first}}eager{{else}}lazy{{/if}}"
+                     loading="{{#if laterPage}}lazy{{else if @first}}eager{{else}}lazy{{/if}}"
                      decoding="async">
             {{else}}
                 <div class="book-placeholder" aria-hidden="true">
@@ -26,7 +26,7 @@
                 <p class="book-synopsis">{{description}}</p>
             {{/if}}
             <div class="book-meta">
-                <span class="book-stats">{{t "Total {count} chapters" count=count.posts}}</span>
+                <span class="book-stats">{{plural count.posts empty=(t "No posts") singular=(t "1 Post") plural=(t "% Posts")}}</span>
             </div>
         </div>
     </a>

@@ -13,12 +13,4 @@
     </article>
     {{/post}}
 
-    {{#get "tags" filter="slug:~^'book-'" limit="100" include="count.posts" order="name asc"}}
-        <div class="book-grid">
-            {{#foreach tags}}
-                {{> "book-card"}}
-            {{else}}
-                <p class="empty-state">{{t "No books found."}}</p>
-            {{/foreach}}
-        </div>
-    {{/get}}
+    {{> "tag-directory" query="slug:~^'book-'" pageNumber="1" books=true nested=false}}

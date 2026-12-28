@@ -2,33 +2,48 @@
 
 
     {{#match tag.slug "~^" "book-"}}
+        {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="1"}}
         <header class="book-header">
-            {{#if tag.feature_image}}
+            {{#if ../tag.feature_image}}
                 <div class="book-cover">
-                    <img src="{{img_url tag.feature_image size="m"}}" alt="{{tag.name}}">
+                    <img src="{{img_url ../tag.feature_image size="m"}}" alt="{{../tag.name}}">
                 </div>
             {{/if}}
             <div class="book-info">
-                <h1 class="book-title">{{tag.name}}</h1>
+                <h1 class="book-title">{{../tag.name}}</h1>
                 <div class="book-meta">
                     <span class="chapter-count">{{plural pagination.total empty=(t "No chapters") singular=(t "1 Chapter") plural=(t "% Chapters")}}</span>
                     <span class="sep">·</span>
-                    <a href="{{tag.url}}rss/" class="book-rss" target="_blank" rel="noopener">{{t "RSS Feed"}}</a>
+                    <a href="{{../tag.url}}rss/" class="book-rss" target="_blank" rel="noopener">{{t "RSS Feed"}}</a>
                 </div>
-                {{#if tag.description}}
-                    <div class="book-synopsis">{{tag.description}}</div>
+                {{#if ../tag.description}}
+                    <div class="book-synopsis">{{../tag.description}}</div>
                 {{/if}}
-                <div class="book-actions">
-                    <a href="#" class="btn btn-primary js-start-reading" data-book-slug="{{tag.slug}}">{{t "Start Reading"}}</a>
-                    <a href="#" class="btn btn-secondary js-continue" data-book-slug="{{tag.slug}}" style="display: none;">{{t "Continue Reading"}}</a>
-                </div>
+                {{#foreach posts}}
+                    {{#if @first}}
+                        <div class="book-actions">
+                            <a href="{{url}}" class="btn btn-primary js-start-reading" data-book-slug="{{../../tag.slug}}">{{t "Start Reading"}}</a>
+                            <a href="#" class="btn btn-secondary js-continue" data-book-slug="{{../../tag.slug}}" style="display: none;">{{t "Continue Reading"}}</a>
+                        </div>
+                    {{/if}}
+                {{/foreach}}
             </div>
         </header>
 
+        {{#if posts}}
         <div class="book-content">
             <h2 class="section-title">{{t "Table of Contents"}}</h2>
-            <ol class="chapter-list" data-book-slug="{{tag.slug}}">
-                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="1"}}
+            <ol class="chapter-list" data-book-slug="{{../tag.slug}}">
+                {{#foreach posts}}
+                        <li class="chapter-item js-chapter" data-url="{{url}}">
+                            <span class="chapter-number" aria-hidden="true"></span>
+                            <a href="{{url}}" class="chapter-link">{{title}}</a>
+                            <time class="chapter-date" datetime="{{date format="YYYY-MM-DD"}}">{{date format="YYYY-MM-DD"}}</time>
+                        </li>
+                {{/foreach}}
+                {{#if pagination.next}}
+                {{#with ../tag}}
+                {{#get "posts" filter="primary_tag:{{slug}}" order="published_at asc" limit="100" page="2"}}
                     {{#foreach posts}}
                         <li class="chapter-item js-chapter" data-url="{{url}}">
                             <span class="chapter-number" aria-hidden="true"></span>
@@ -37,7 +52,7 @@
                         </li>
                     {{/foreach}}
                 {{/get}}
-                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="2"}}
+                {{#get "posts" filter="primary_tag:{{slug}}" order="published_at asc" limit="100" page="3"}}
                     {{#foreach posts}}
                         <li class="chapter-item js-chapter" data-url="{{url}}">
                             <span class="chapter-number" aria-hidden="true"></span>
@@ -46,7 +61,7 @@
                         </li>
                     {{/foreach}}
                 {{/get}}
-                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="3"}}
+                {{#get "posts" filter="primary_tag:{{slug}}" order="published_at asc" limit="100" page="4"}}
                     {{#foreach posts}}
                         <li class="chapter-item js-chapter" data-url="{{url}}">
                             <span class="chapter-number" aria-hidden="true"></span>
@@ -55,7 +70,7 @@
                         </li>
                     {{/foreach}}
                 {{/get}}
-                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="4"}}
+                {{#get "posts" filter="primary_tag:{{slug}}" order="published_at asc" limit="100" page="5"}}
                     {{#foreach posts}}
                         <li class="chapter-item js-chapter" data-url="{{url}}">
                             <span class="chapter-number" aria-hidden="true"></span>
@@ -64,7 +79,7 @@
                         </li>
                     {{/foreach}}
                 {{/get}}
-                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="5"}}
+                {{#get "posts" filter="primary_tag:{{slug}}" order="published_at asc" limit="100" page="6"}}
                     {{#foreach posts}}
                         <li class="chapter-item js-chapter" data-url="{{url}}">
                             <span class="chapter-number" aria-hidden="true"></span>
@@ -73,7 +88,7 @@
                         </li>
                     {{/foreach}}
                 {{/get}}
-                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="6"}}
+                {{#get "posts" filter="primary_tag:{{slug}}" order="published_at asc" limit="100" page="7"}}
                     {{#foreach posts}}
                         <li class="chapter-item js-chapter" data-url="{{url}}">
                             <span class="chapter-number" aria-hidden="true"></span>
@@ -82,7 +97,7 @@
                         </li>
                     {{/foreach}}
                 {{/get}}
-                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="7"}}
+                {{#get "posts" filter="primary_tag:{{slug}}" order="published_at asc" limit="100" page="8"}}
                     {{#foreach posts}}
                         <li class="chapter-item js-chapter" data-url="{{url}}">
                             <span class="chapter-number" aria-hidden="true"></span>
@@ -91,7 +106,7 @@
                         </li>
                     {{/foreach}}
                 {{/get}}
-                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="8"}}
+                {{#get "posts" filter="primary_tag:{{slug}}" order="published_at asc" limit="100" page="9"}}
                     {{#foreach posts}}
                         <li class="chapter-item js-chapter" data-url="{{url}}">
                             <span class="chapter-number" aria-hidden="true"></span>
@@ -100,7 +115,7 @@
                         </li>
                     {{/foreach}}
                 {{/get}}
-                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="9"}}
+                {{#get "posts" filter="primary_tag:{{slug}}" order="published_at asc" limit="100" page="10"}}
                     {{#foreach posts}}
                         <li class="chapter-item js-chapter" data-url="{{url}}">
                             <span class="chapter-number" aria-hidden="true"></span>
@@ -109,17 +124,12 @@
                         </li>
                     {{/foreach}}
                 {{/get}}
-                {{#get "posts" filter="primary_tag:{{tag.slug}}" order="published_at asc" limit="100" page="10"}}
-                    {{#foreach posts}}
-                        <li class="chapter-item js-chapter" data-url="{{url}}">
-                            <span class="chapter-number" aria-hidden="true"></span>
-                            <a href="{{url}}" class="chapter-link">{{title}}</a>
-                            <time class="chapter-date" datetime="{{date format="YYYY-MM-DD"}}">{{date format="YYYY-MM-DD"}}</time>
-                        </li>
-                    {{/foreach}}
-                {{/get}}
+                {{/with}}
+                {{/if}}
             </ol>
         </div>
+        {{/if}}
+        {{/get}}
     {{else}}
         <header class="archive-header">
             <h1 class="archive-title">{{tag.name}}</h1>

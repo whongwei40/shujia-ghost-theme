@@ -15,31 +15,10 @@
 
 <section class="books-section">
     <h2 class="section-title">{{t "Books"}}</h2>
-    {{#get "tags" filter="slug:~^'book-'" limit="100" include="count.posts" order="name asc"}}
-        {{#if tags}}
-            <div class="book-grid">
-                {{#foreach tags}}
-                    {{> "book-card"}}
-                {{/foreach}}
-            </div>
-        {{else}}
-            <p class="empty-state">{{t "No books found."}}</p>
-        {{/if}}
-    {{/get}}
+    {{> "tag-directory" query="slug:~^'book-'" pageNumber="1" books=true nested=true}}
 </section>
 
 <section class="tags-section">
     <h2 class="section-title">{{t "Tags"}}</h2>
-    {{#get "tags" filter="visibility:public+-(slug:~^'book-')" limit="100" include="count.posts" order="name asc"}}
-        <div class="tag-list">
-            {{#foreach tags}}
-                <a href="{{url}}" class="tag-row">
-                    <span class="tag-name">{{name}}</span>
-                    <span class="tag-count">{{count.posts}}</span>
-                </a>
-            {{else}}
-                <p class="empty-state">{{t "No tags found."}}</p>
-            {{/foreach}}
-        </div>
-    {{/get}}
+    {{> "tag-directory" query="visibility:public+-(slug:~^'book-')" pageNumber="1" books=false}}
 </section>
